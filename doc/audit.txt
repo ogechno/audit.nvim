@@ -1,0 +1,265 @@
+*audit.txt*    Code auditing plugin for Neovim
+*audit*
+*audit.nvim*
+
+CONTENTS                                                     *audit-contents*
+
+1. Introduction .......................... |audit-introduction|
+2. Installation .......................... |audit-installation|
+3. Configuration ......................... |audit-configuration|
+4. Commands ............................. |audit-commands|
+5. Key Mappings ......................... |audit-mappings|
+6. API .................................. |audit-api|
+
+================================================================================
+1. INTRODUCTION                                          *audit-introduction*
+
+audit.nvim is a comprehensive code auditing plugin for Neovim. It helps security auditors and code
+reviewers track findings, annotate code regions, and collaborate on security
+assessments directly within Neovim.
+
+Features:
+- Finding management with severity levels
+- Note taking and code annotations
+- Visual indicators (emoji signs in gutter)
+- Git permalink generation
+- Telescope integration for search
+- Multi-user collaboration support
+- Export to Markdown/JSON formats
+
+================================================================================
+2. INSTALLATION                                          *audit-installation*
+
+Using lazy.nvim: >
+    {
+      "ogechno/audit.nvim",
+      dependencies = {
+        "nvim-telescope/telescope.nvim", -- Optional but recommended
+      },
+      config = function()
+        require("audit").setup()
+      end,
+    }
+<
+
+Using packer.nvim: >
+    use {
+      "ogechno/audit.nvim",
+      requires = {
+        "nvim-telescope/telescope.nvim", -- Optional
+      },
+      config = function()
+        require("audit").setup()
+      end,
+    }
+<
+
+================================================================================
+3. CONFIGURATION                                        *audit-configuration*
+
+Default configuration: >
+    require("audit").setup({
+      -- Storage configuration
+      storage_dir = ".audit",
+      auto_save = true,
+      
+      -- Signs configuration
+      signs = {
+        finding = "🚨",
+        note = "📝",
+      },
+      
+      -- Git integration
+      git = {
+        auto_detect_remote = true,
+        preferred_remote = "origin",
+        browser_command = nil,
+      },
+      
+      -- UI configuration
+      ui = {
+        float_border = "rounded",
+        width_ratio = 0.8,
+        height_ratio = 0.8,
+      },
+      
+      -- Key mappings
+      mappings = {
+        add_finding = "<leader>af",
+        add_note = "<leader>an", 
+        copy_permalink = "<leader>ac",
+        search_findings = "<leader>as",
+        list_findings = "<leader>al",
+        export_findings = "<leader>ae",
+        toggle_findings = "<leader>at",
+        show_here = "<leader>ai",
+      },
+    })
+<
+
+================================================================================
+4. COMMANDS                                                   *audit-commands*
+
+                                                        *:AuditAddFinding*
+:AuditAddFinding [severity]
+    Add a finding to the current selection or cursor line.
+    Severity can be: high, medium, low, info (default: medium)
+
+                                                           *:AuditAddNote*
+:AuditAddNote
+    Add a note to the current selection or cursor line.
+
+                                                        *:AuditShowHere*
+:AuditShowHere
+    Show finding or note details at the cursor position.
+
+                                                     *:AuditCopyPermalink*
+:AuditCopyPermalink
+    Copy a git permalink for the current line to clipboard.
+
+                                                      *:AuditListFindings*
+:AuditListFindings
+    Show a summary of all findings in a floating window.
+
+                                                    *:AuditSearchFindings*
+:AuditSearchFindings
+    Search findings using Telescope (if available) or fallback interface.
+
+                                                          *:AuditExport*
+:AuditExport [format]
+    Export findings to file. Format can be: markdown, json (default: markdown)
+
+                                                          *:AuditToggle*
+:AuditToggle
+    Toggle visibility of all audit highlights and signs.
+
+                                                         *:AuditDelete*
+:AuditDelete [id]
+    Delete a finding or note by ID. Without ID, shows a picker.
+
+                                                     *:AuditDeleteHere*
+:AuditDeleteHere
+    Delete finding or note at the cursor position.
+
+================================================================================
+5. KEY MAPPINGS                                             *audit-mappings*
+
+Default key mappings (customizable in configuration):
+
+<leader>af    Add finding (normal/visual mode)
+<leader>an    Add note (normal/visual mode)
+<leader>ai    Show details at cursor (normal mode)
+<leader>ac    Copy permalink (normal mode)
+<leader>as    Search findings (normal mode)
+<leader>al    List findings (normal mode)
+<leader>ae    Export findings (normal mode)
+<leader>at    Toggle visibility (normal mode)
+
+================================================================================
+6. TELESCOPE INTEGRATION                               *audit-telescope*
+
+If Telescope is installed, you get enhanced functionality:
+
+- Enhanced Search: Fuzzy finding across all findings and notes
+- File Browser: Browse files that contain findings  
+- Rich Preview: Preview finding details with syntax highlighting
+
+Telescope Commands: >
+    :Telescope audit findings
+    :Telescope audit files_with_findings
+<
+
+================================================================================
+7. DATA STORAGE                                           *audit-storage*
+
+Audit data is stored in JSON format in the .audit/ directory: >
+    .audit/
+    └── username.json    # Your findings and notes
+    └── teammate.json    # Teammate's findings (if collaborating)
+<
+
+Each file contains:
+- findings: Security findings with severity, description, location
+- notes: Code annotations and observations  
+- metadata: Creation time, version info
+
+================================================================================
+8. GIT INTEGRATION                                     *audit-git-integration*
+
+The plugin provides git integration features:
+
+- Permalinks: Generate shareable links to specific lines
+- Multi-Platform: Supports GitHub, GitLab, and generic Git hosting
+- Commit Tracking: Links point to specific commits, not moving targets
+- Auto-Detection: Automatically detects remote URLs and branch info
+
+Permalink Format:
+- GitHub: https://github.com/user/repo/blob/commit/file.py#L42
+- GitLab: https://gitlab.com/user/repo/-/blob/commit/file.py#L42
+
+================================================================================
+9. COLLABORATION                                         *audit-collaboration*
+
+Multiple auditors can work on the same codebase:
+
+1. Each auditor gets their own data file (based on username)
+2. Export functionality combines all findings into unified reports
+3. Git integration ensures consistent line references across team members
+
+================================================================================
+10. API                                                           *audit-api*
+
+The plugin exposes a Lua API for programmatic usage:
+
+                                                        *audit.setup()*
+audit.setup({config})
+    Initialize the plugin with optional configuration.
+
+                                                    *audit.add_finding()*
+audit.add_finding(severity)
+    Add a finding with the specified severity level.
+
+                                                       *audit.add_note()*
+audit.add_note()
+    Add a note to the current selection.
+
+                                                  *audit.show_at_cursor()*
+audit.show_at_cursor()
+    Show finding or note details at the cursor position.
+
+                                                  *audit.copy_permalink()*
+audit.copy_permalink()
+    Copy a git permalink for the current line.
+
+                                                   *audit.get_findings()*
+audit.get_findings()
+    Return all audit data (findings, notes, metadata).
+
+                                                        *audit.export()*
+audit.export(format)
+    Export findings to the specified format.
+
+Example usage: >
+    local audit = require("audit")
+    
+    -- Add finding programmatically
+    audit.add_finding("high")
+    
+    -- Add note
+    audit.add_note()
+    
+    -- Show details at cursor
+    audit.show_at_cursor()
+    
+    -- Copy permalink
+    audit.copy_permalink()
+    
+    -- Get all findings
+    local data = audit.get_findings()
+    
+    -- Export to markdown
+    audit.export("markdown")
+<
+
+================================================================================
+vim:tw=78:ts=8:ft=help:norl:
