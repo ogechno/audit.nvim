@@ -37,10 +37,6 @@ end
 -- Load audit data from the user's JSON file
 -- @return table: Loaded data or default structure if file doesn't exist
 function M.load_data()
-  if not M.ensure_storage_dir() then
-    return {}
-  end
-  
   local file_path = M.get_user_file()
   local file = io.open(file_path, "r")
   if not file then
